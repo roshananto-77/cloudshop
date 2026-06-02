@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudShop - E-Commerce Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <h1 class="logo animate-float">🛒 CloudShop</h1>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+                <label for="theme-select" style="font-size:0.85rem; color:var(--muted); margin-right:6px;">Theme</label>
+                <select id="theme-select" onchange="changeTheme(this.value)" style="padding:6px 8px; border-radius:6px; border:1px solid rgba(3,10,24,0.06);">
+                    <option value="">Default</option>
+                    <option value="theme-amazon">Amazon-like</option>
+                    <option value="theme-flipkart">Flipkart-like</option>
+                </select>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="showProducts()">Products</a></li>
+                <li><a href="#" onclick="showWishlist()">❤️ Wishlist</a></li>
+                <li><a href="#" onclick="showCart()">Cart (<span id="cart-count">0</span>)</a></li>
+                <li><a href="#" onclick="showOrders()">Orders</a></li>
+                <li><a href="#" onclick="showDashboard()">Dashboard</a></li>
+                <li><a href="#" onclick="showAdminPanel()" id="admin-link" class="hidden">⚙️ Admin</a></li>
+                <li id="loyalty-badge" class="loyalty-badge animate-float">💎 Points: <span id="loyalty-points">0</span></li>
+                <li id="user-menu"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Login/Register Section -->
+        <div id="auth-section" class="section auth-full-page">
+
+            <div class="auth-container-full">
+                <div class="auth-left animate-float-lg">
+                    <h2>CloudShop — Trusted shopping, delivered fast</h2>
+                    <p>Secure payments, global delivery, and dedicated support. Sign in to manage orders, upload products, and monitor sales in a single, polished dashboard.</p>
+                    <ul>
+                        <li>✅ Fast checkout</li>
+                        <li>✅ Secure payments</li>
+                        <li>✅ Scalable AWS-backed infra</li>
+                    </ul>
+                </div>
+
+                <div class="auth-right">
+                    <!-- Tab Navigation -->
+                    <div class="auth-toggle-tabs">
+                        <button class="auth-tab-btn active" id="login-tab-btn" onclick="switchAuthTab('login')">🔓 Login</button>
+                        <button class="auth-tab-btn" id="signup-tab-btn" onclick="switchAuthTab('signup')">✨ Sign Up</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div id="login-form-tab" class="auth-tab-content">
+                        <div class="auth-title">Welcome Back</div>
+                        <div class="auth-form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="login-email" placeholder="you@example.com">
+                        </div>
+                        <div class="auth-form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" placeholder="••••••••">
+                        </div>
+                        <button class="auth-submit-btn" onclick="login()">🔓 Login</button>
+                        <div id="login-message" style="margin-top:12px;"></div>
+                        <div class="auth-info">
+                            Don't have an account? <strong onclick="switchAuthTab('signup')">Sign Up Here</strong>
+                        </div>
+                    </div>
+
+                    <!-- Signup Form -->
+                    <div id="signup-form-tab" class="auth-tab-content hidden">
+                        <div class="auth-title">Create Your Account</div>
+                        <div class="auth-form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="register-fullname" placeholder="John Doe">
+                        </div>
+                        <div class="auth-form-group">
+                            <label>Username</label>
+                            <input type="text" id="register-username" placeholder="johndoe">
+                        </div>
+                        <div class="auth-form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="register-email" placeholder="you@example.com">
+                        </div>
+                        <div class="auth-form-group">
+                            <label>Password</label>
+                            <input type="password" id="register-password" placeholder="••••••••">
+                        </div>
+                        <button class="auth-submit-btn" onclick="register()">✨ Sign Up</button>
+                        <div class="auth-info">
+                            Already have an account? <strong onclick="switchAuthTab('login')">Login Here</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="section" style="display: none;">
+            <h2>🛍️ Browse Products</h2>
+            
+            <!-- Search & Sort -->
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Search products..." onkeyup="searchProducts()">
+                <select id="sort-by" onchange="applyFilters()">
+                    <option value="name">Sort By: Name</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Rating: High to Low</option>
+                    <option value="newest">Newest First</option>
+                </select>
+                <button onclick="searchProducts()">🔍 Search</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-container">
+                <div class="filter-box">
+                    <h4>💰 Price Range</h4>
+                    <div class="price-filter">
+                        <input type="range" id="price-min" min="0" max="100000" value="0" onchange="applyFilters()">
+                        <input type="number" id="price-display" value="₹0" readonly>
+                    </div>
+                </div>
+                <div class="filter-box">
+                    <h4>⭐ Rating</h4>
+                    <select id="rating-filter" onchange="applyFilters()">
+                        <option value="">All Ratings</option>
+                        <option value="4.5">4.5★ & above</option>
+                        <option value="4">4★ & above</option>
+                        <option value="3">3★ & above</option>
+                    </select>
+                </div>
+                <div class="filter-box">
+                    <h4>📦 Stock Status</h4>
+                    <label><input type="checkbox" id="in-stock" onchange="applyFilters()"> In Stock Only</label>
+                </div>
+                <div class="filter-box">
+                    <h4>🏷️ Category</h4>
+                    <select id="category-filter" onchange="applyFilters()">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                </div>
+                <button onclick="resetFilters()" class="filter-reset">Reset Filters</button>
+            </div>
+
+            <div id="products-list" class="products-grid"></div>
+        </div>
+
+        <!-- Wishlist Section -->
+        <div id="wishlist-section" class="section" style="display: none;">
+            <h2>❤️ My Wishlist</h2>
+            <div id="wishlist-items" class="products-grid" style="margin-top: 1rem;"></div>
+        </div>
+
+        <!-- Cart Section with Payment Methods -->
+        <div id="cart-section" class="section" style="display: none;">
+            <h2>🛍️ Shopping Cart</h2>
+            <div id="cart-items" class="cart-items"></div>
+            
+            <div class="checkout-container">
+                <div class="checkout-left">
+                    <div class="cart-summary">
+                        <h3>Order Summary</h3>
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>₹<span id="subtotal-amount">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Loyalty Discount:</span>
+                            <span class="discount">-₹<span id="loyalty-discount">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Coupon Discount:</span>
+                            <span class="discount">-₹<span id="coupon-discount">0</span></span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span>₹<span id="cart-total">0</span></span>
+                        </div>
+
+                        <!-- Coupon Code Input -->
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(11,118,168,0.05); border-radius: 10px;">
+                            <h4 style="margin-bottom: 0.5rem;">🎟️ Apply Coupon</h4>
+                            <div style="display: grid; grid-template-columns: 1fr auto; gap: 0.5rem;">
+                                <input type="text" id="coupon-code-input" placeholder="Enter coupon code" class="form-input">
+                                <button onclick="applyCoupon()" class="btn-primary">Apply</button>
+                                </div>
+                                <small style="color: var(--primary); margin-top: 0.5rem; display: block;">Available: SAVE10, TECH20, FLAT500, WELCOME</small>
+                        </div>
+
+                        <input type="text" id="shipping-address" placeholder="Shipping Address" class="form-input">
+                        <button onclick="proceedToPayment()" class="btn-primary" id="proceed-payment-btn">Proceed to Payment</button>
+                        <button onclick="showProducts()" class="btn-secondary">Continue Shopping</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Methods Section -->
+        <div id="payment-section" class="section" style="display: none;">
+            <h2>💳 Select Payment Method</h2>
+            <div class="payment-methods">
+                <!-- Stripe Payment -->
+                <div class="payment-option" onclick="selectPayment('stripe')">
+                    <input type="radio" name="payment" value="stripe" id="payment-stripe">
+                    <label for="payment-stripe" class="payment-label">
+                        <span class="payment-icon">💳</span>
+                        <span class="payment-name">Credit/Debit Card (Stripe)</span>
+                    </label>
+                </div>
+
+                <!-- Razorpay Payment -->
+                <div class="payment-option" onclick="selectPayment('razorpay')">
+                    <input type="radio" name="payment" value="razorpay" id="payment-razorpay">
+                    <label for="payment-razorpay" class="payment-label">
+                        <span class="payment-icon">💰</span>
+                        <span class="payment-name">Razorpay (Cards, UPI, Wallets)</span>
+                    </label>
+                </div>
+
+                <!-- Credit Card -->
+                <div class="payment-option" onclick="selectPayment('credit')">
+                    <input type="radio" name="payment" value="credit" id="payment-credit">
+                    <label for="payment-credit" class="payment-label">
+                        <span class="payment-icon">💳</span>
+                        <span class="payment-name">Credit Card</span>
+                    </label>
+                </div>
+
+                <!-- Debit Card -->
+                <div class="payment-option" onclick="selectPayment('debit')">
+                    <input type="radio" name="payment" value="debit" id="payment-debit">
+                    <label for="payment-debit" class="payment-label">
+                        <span class="payment-icon">🏦</span>
+                        <span class="payment-name">Debit Card</span>
+                    </label>
+                </div>
+
+                <!-- UPI -->
+                <div class="payment-option" onclick="selectPayment('upi')">
+                    <input type="radio" name="payment" value="upi" id="payment-upi">
+                    <label for="payment-upi" class="payment-label">
+                        <span class="payment-icon">📱</span>
+                        <span class="payment-name">UPI (Google Pay, PhonePe)</span>
+                    </label>
+                </div>
+
+                <!-- Digital Wallet -->
+                <div class="payment-option" onclick="selectPayment('wallet')">
+                    <input type="radio" name="payment" value="wallet" id="payment-wallet">
+                    <label for="payment-wallet" class="payment-label">
+                        <span class="payment-icon">💰</span>
+                        <span class="payment-name">Digital Wallet</span>
+                    </label>
+                </div>
+
+                <!-- Cash on Delivery -->
+                <div class="payment-option" onclick="selectPayment('cod')">
+                    <input type="radio" name="payment" value="cod" id="payment-cod">
+                    <label for="payment-cod" class="payment-label">
+                        <span class="payment-icon">🚚</span>
+                        <span class="payment-name">Cash on Delivery</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Stripe Payment Form -->
+            <div id="stripe-payment-form" style="display: none; margin-top: 2rem; background: rgba(11,118,168,0.05); padding: 2rem; border-radius: 12px;">
+                <h3>💳 Stripe Payment</h3>
+                <div id="stripe-card-element" style="border: 2px solid #ddd; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;"></div>
+                <div id="stripe-errors" style="color: #dc3545; margin-bottom: 1rem; display: none;"></div>
+            </div>
+
+            <!-- Razorpay Payment Form -->
+            <div id="razorpay-payment-form" style="display: none; margin-top: 2rem; background: rgba(11,118,168,0.05); padding: 2rem; border-radius: 12px;">
+                <h3>💰 Razorpay Payment</h3>
+                <p>Click "Complete Payment" to proceed with Razorpay. You'll be redirected to complete the payment.</p>
+                <input type="hidden" id="razorpay-order-id">
+            </div>
+
+            <!-- Card Details Form (shown for card payments) -->
+                <div id="card-details" style="display: none; margin-top: 2rem; background: rgba(11,118,168,0.05); padding: 2rem; border-radius: 12px;">
+                <h3>Card Details</h3>
+                <input type="text" id="card-number" placeholder="Card Number (16 digits)" maxlength="16" class="form-input">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" class="form-input">
+                    <input type="text" id="card-cvv" placeholder="CVV" maxlength="3" class="form-input">
+                </div>
+            </div>
+
+            <!-- UPI ID Form (shown for UPI) -->
+            <div id="upi-details" style="display: none; margin-top: 2rem; background: rgba(11,118,168,0.05); padding: 2rem; border-radius: 12px;">
+                <h3>UPI Details</h3>
+                <input type="text" id="upi-id" placeholder="Enter your UPI ID (e.g., username@bank)" class="form-input">
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="payment-summary">
+                <div class="summary-box">
+                    <h3>Payment Summary</h3>
+                    <div class="summary-row">
+                        <span>Amount:</span>
+                        <span>₹<span id="payment-amount">0</span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Method:</span>
+                        <span id="payment-method-display">Not Selected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button onclick="completePayment()" class="btn-primary">Complete Payment</button>
+                <button onclick="showCart()" class="btn-secondary">Back to Cart</button>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders-section" class="section" style="display: none;">
+            <h2>📦 Your Orders</h2>
+            <div id="orders-list" class="orders-list"></div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section" style="display: none;">
+            <h2>📊 Your Dashboard</h2>
+            <div id="dashboard-content">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" id="stat-orders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Spent</div>
+                        <div class="stat-value" id="stat-spent">₹0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Cart Items</div>
+                        <div class="stat-value" id="stat-cart">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Loyalty Points</div>
+                        <div class="stat-value" id="stat-loyalty">0</div>
+                    </div>
+                </div>
+                <div class="dashboard-section-box">
+                    <h3>📦 Recent Orders</h3>
+                    <div id="dashboard-orders"></div>
+                </div>
+                <div class="dashboard-section-box">
+                    <h3>💎 Loyalty & Rewards</h3>
+                    <div id="loyalty-info">
+                        <div class="loyalty-card">
+                            <h4>CloudShop Rewards Program</h4>
+                            <p>Earn 2 points for every ₹100 spent</p>
+                            <p>Redeem points for discounts on your next purchase</p>
+                            <div class="progress-bar" id="loyalty-progress"></div>
+                            <p><strong>Current Points: <span id="current-points">0</span></strong></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-section-box">
+                    <h3>⚙️ Admin Stats</h3>
+                    <button onclick="loadAdminStats()" class="btn-admin">Load Admin Dashboard</button>
+                    <div id="admin-stats" style="display:none; margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Section -->
+        <div id="admin-section" class="section" style="display: none;">
+            <h2>⚙️ Admin Control Panel</h2>
+            
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="showAdminTab('dashboard', this)">📊 Dashboard</button>
+                <button class="tab-btn" onclick="showAdminTab('products', this)">📦 Products</button>
+                <button class="tab-btn" onclick="showAdminTab('orders', this)">🚚 Orders</button>
+                <button class="tab-btn" onclick="showAdminTab('coupons', this)">🎟️ Coupons</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="admin-dashboard-tab" class="admin-tab-content">
+                <h3>Admin Statistics</h3>
+                <div class="admin-stats-overview" id="admin-overview"></div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="admin-products-tab" class="admin-tab-content" style="display: none;">
+                <h3>Manage Products</h3>
+                <button onclick="showProductForm()" class="btn-primary" style="margin-bottom: 1rem;">➕ Add New Product</button>
+                <div id="product-form" class="animate-slide-up" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: rgba(11,118,168,0.05); border-radius: 12px;">
+                    <h4>Add Product</h4>
+                    <input type="text" id="add-product-name" placeholder="Product Name" class="form-input">
+                    <input type="text" id="add-product-description" placeholder="Description" class="form-input">
+                    <input type="number" id="add-product-price" placeholder="Price (₹)" class="form-input">
+                    <input type="number" id="add-product-stock" placeholder="Stock" class="form-input">
+                    <input type="text" id="add-product-category" placeholder="Category" class="form-input">
+                    <input type="text" id="add-product-image" placeholder="Image URL" class="form-input">
+                    <button onclick="addProduct()" class="btn-primary">Save Product</button>
+                </div>
+                <div style="height: 1rem;"></div>
+                <h3>📸 Upload Product Images to S3</h3>
+                <div class="product-upload-container" style="background: rgba(11,118,168,0.05); padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <h4>🌩️ Upload to AWS S3 (FREE: 5GB) + CloudFront CDN (FREE: 1TB/mo)</h4>
+
+                    <div class="upload-form">
+                        <div class="form-group">
+                            <label for="product-name">Product Name</label>
+                            <input type="text" id="product-name" placeholder="e.g., MacBook Pro 13-inch" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-image">Select Image</label>
+                            <div class="image-upload-box">
+                                <input type="file" id="product-image" accept="image/*" onchange="previewImage(event)">
+                                <div id="image-preview" style="display: none; margin-top: 1rem;">
+                                    <img id="preview-img" style="max-width: 200px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                                    <p id="file-info" style="margin-top: 0.5rem; color: #666; font-size: 14px;"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-price">Product Price (₹)</label>
+                            <input type="number" id="product-price" placeholder="e.g., 99999" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-category">Category</label>
+                            <select id="product-category" class="form-input">
+                                <option value="">Select Category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Accessories">Accessories</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-description">Description</label>
+                            <textarea id="product-description" placeholder="Enter product description..." class="form-input" rows="4"></textarea>
+                        </div>
+
+                        <button onclick="uploadProductImage()" class="btn-primary" style="width: 100%;">
+                            <span id="upload-btn-text">📤 Upload to S3</span>
+                            <span id="upload-spinner" style="display: none;">⏳ Uploading...</span>
+                        </button>
+
+                        <div id="upload-status" style="margin-top: 1rem; display: none; padding: 1rem; border-radius: 8px;"></div>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid var(--primary);">
+                        <h5>ℹ️ Why Upload to S3?</h5>
+                        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                            <li>✅ 5GB FREE storage in S3</li>
+                            <li>✅ 1TB FREE bandwidth via CloudFront</li>
+                            <li>✅ Images served globally from 200+ edge locations</li>
+                            <li>✅ Super-fast delivery with automatic caching</li>
+                            <li>✅ No storage on your server = smaller app</li>
+                            <li>✅ Completely FREE for 12 months!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="uploaded-images-container">
+                    <h4>📚 Recently Uploaded Images</h4>
+                    <div id="uploaded-images-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;"></div>
+                </div>
+                <div id="products-list-admin" class="admin-table"></div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="admin-orders-tab" class="admin-tab-content" style="display: none;">
+                <h3>Manage Orders</h3>
+                <div id="orders-list-admin" class="admin-table"></div>
+            </div>
+
+            <!-- Coupons Tab -->
+            <div id="admin-coupons-tab" class="admin-tab-content" style="display: none;">
+                <h3>Manage Coupons</h3>
+                <button onclick="showCouponForm()" class="btn-primary" style="margin-bottom: 1rem;">➕ Add New Coupon</button>
+                <div id="coupon-form" class="animate-slide-up" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: rgba(255,191,107,0.06); border-radius: 12px;">
+                    <h4>Create Coupon</h4>
+                    <input type="text" id="coupon-code" placeholder="Coupon Code (e.g., SAVE10)" class="form-input">
+                    <input type="text" id="coupon-description" placeholder="Description" class="form-input">
+                    <select id="coupon-type" class="form-input">
+                        <option value="percentage">Percentage Discount</option>
+                        <option value="flat">Flat Discount</option>
+                    </select>
+                    <input type="number" id="coupon-value" placeholder="Discount Value" class="form-input">
+                    <input type="number" id="coupon-min" placeholder="Minimum Amount" class="form-input">
+                    <input type="number" id="coupon-max" placeholder="Max Uses" class="form-input">
+                    <button onclick="addCoupon()" class="btn-primary">Create Coupon</button>
+                </div>
+                <div id="coupons-list-admin" class="admin-table"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 CloudShop - Powered by AWS, Docker, and Jenkins</p>
+    </footer>
+
+    <script>
+        console.log('HTML script tag loaded');
+        console.log('About to load app.js');
+    </script>
+    <script src="js/app.js"></script>
+    <script>
+        console.log('app.js should be loaded now');
+        console.log('typeof login:', typeof login);
+    </script>
+    <script src="js/payments.js"></script>
+    <script>
+        // Theme switcher: remembers choice in localStorage
+        (function(){
+            const select = document.getElementById('theme-select');
+            const saved = localStorage.getItem('cloudshop_theme') || '';
+            if (saved) {
+                document.body.classList.add(saved);
+                if (select) select.value = saved;
+            }
+            window.changeTheme = function(themeClass) {
+                document.body.classList.remove('theme-amazon','theme-flipkart');
+                if (themeClass) document.body.classList.add(themeClass);
+                localStorage.setItem('cloudshop_theme', themeClass || '');
+            }
+        })();
+    </script>
+</body>
+</html>

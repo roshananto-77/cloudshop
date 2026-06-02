@@ -1,0 +1,162 @@
+# ============================================
+# CLOUDSHOP ENHANCED GITIGNORE
+# Updated: Security audit for public GitHub
+# ============================================
+
+# ========== ENVIRONMENT & SECRETS ===========
+# CRITICAL: NEVER commit credentials
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.development
+.env.test
+.env.aws
+.env.example.backup
+.env.backup
+
+# ========== AWS & PRIVATE KEYS ==============
+# CRITICAL: Never commit private keys
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+cloudshop.pem
+*.rsa
+id_rsa
+id_rsa.pub
+.aws/
+AWS_CREDS
+
+# ========== CREDENTIALS & SECRETS ===========
+.credentials
+credentials.json
+secrets.json
+secret.json
+private-key.json
+service-account.json
+client_secret.json
+.htpasswd
+.htaccess
+oauth_token.json
+
+# ========== DEPENDENCY FOLDERS =============
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+npm-shrinkwrap.json
+bower_components/
+vendor/
+
+# ========== BUILD & DIST ===================
+dist/
+build/
+out/
+*.js.map
+*.css.map
+.next/
+.nuxt/
+coverage/
+.coverage
+*.lcov
+
+# ========== LOGS ============================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm
+.eslintcache
+
+# ========== IDE & EDITOR ====================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.tern-port
+.vim
+
+# ========== OS FILES ========================
+Thumbs.db
+.DS_Store
+*.bak
+*.tmp
+*.temp
+*~
+
+# ========== RUNTIME ===========================
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# ========== DOCKER ===========================
+docker-compose.override.yml
+.dockerignore
+
+# ========== GIT ==============================
+.git/
+.gitmodules 
+.gitkraken
+
+# ========== DATABASE =========================
+*.db
+*.sqlite
+*.sqlite3
+*.db3
+*.mdb
+database/
+db.sqlite3
+
+# ========== TESTING ==========================
+.mocha
+.nyc_output
+.jest
+jest.config.js
+
+# ========== JENKINS ==========================
+jenkins/workspace/
+
+# ========== TMP & UPLOADS ====================
+tmp/
+temp/
+uploads/
+frontend/uploads/
+
+# ========== ARCHIVES =========================
+*.tar
+*.tar.gz
+*.zip
+*.rar
+cloudshop-deploy*.tgz
+
+# ========== MISC ==============================
+.env.local.php
+configuration.php
+.htaccess
+
+# ========== KEEP THESE ========================
+# .gitignore itself - needed for repository
+# .example files - needed for documentation
+# README.md - needed for documentation
+# package.json - needed for dependencies
+# Dockerfile - safe to commit
+# docker-compose.yml - safe with env vars
